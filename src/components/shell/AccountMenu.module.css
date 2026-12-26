@@ -1,0 +1,32 @@
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px 10px;
+}
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--nx-primary);
+  color: var(--nx-on-primary);
+}
+.avatar > span {
+  font-size: 18px;
+}
+.id {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-right: auto;
+}
+.id span {
+  font-size: 12px;
+  color: var(--nx-on-surface-variant);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

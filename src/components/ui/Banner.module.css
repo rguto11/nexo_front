@@ -1,0 +1,14 @@
+.banner {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: var(--nx-r-md);
+  font-size: 13px;
+}
+.error {
+  background: var(--nx-error-container);
+  color: var(--nx-on-error-container);
+}
+.info {
+  background: var(--nx-secondary-container);
+  color: var(--nx-on-secondary-container);
+}

@@ -1,0 +1,61 @@
+/* Top bar content. Ported from poc-v2/css/shell.css (".nx-chip", ".nx-avatar"). */
+.chipWrap {
+  display: flex;
+  min-width: 0;
+  margin-right: auto;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 4px 16px 4px 12px;
+  height: 32px;
+  border-radius: var(--nx-r-full);
+  border: 1px solid var(--nx-outline-variant);
+  background: var(--nx-surface-container);
+  color: var(--nx-on-surface-variant);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.chipText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chipProject {
+  color: var(--nx-on-surface-variant);
+  margin-right: 2px;
+}
+.chipTitle {
+  color: var(--nx-on-surface);
+  font-weight: 600;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--nx-primary);
+  flex: none;
+}
+.right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--nx-primary);
+  color: var(--nx-on-primary);
+}
+.avatar > span {
+  font-size: 18px;
+}

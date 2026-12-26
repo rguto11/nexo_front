@@ -1,0 +1,15 @@
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--nx-r-full);
+  background: var(--nx-surface-high);
+  color: var(--nx-on-surface-variant);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.warn {
+  background: var(--nx-tertiary-container);
+  color: #fff;
+}

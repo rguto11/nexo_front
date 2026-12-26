@@ -1,0 +1,83 @@
+.pop {
+  position: fixed;
+  z-index: 200;
+  min-width: 240px;
+  max-width: min(380px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  padding: 6px;
+  border-radius: var(--nx-r-xl);
+  border: 1px solid var(--nx-outline-variant);
+  background: var(--nx-surface-lowest);
+  color: var(--nx-on-surface);
+  box-shadow: var(--nx-shadow-lg);
+}
+.wide {
+  width: 360px;
+  padding: 8px 12px 12px;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 4px 0 8px;
+}
+.head strong {
+  margin-right: auto;
+  font-size: 15px;
+}
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nx-r-full);
+  background: transparent;
+  color: var(--nx-on-surface-variant);
+}
+.close:hover {
+  background: var(--nx-surface-high);
+  color: var(--nx-on-surface);
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: var(--nx-r-lg);
+  background: transparent;
+  text-align: left;
+  text-decoration: none;
+  color: var(--nx-on-surface);
+}
+.item:hover,
+.item:focus-visible {
+  background: var(--nx-surface-container);
+}
+.item[aria-disabled="true"] {
+  opacity: 0.65;
+  cursor: default;
+}
+.item[aria-disabled="true"]:hover {
+  background: transparent;
+}
+.item > :first-child {
+  color: var(--nx-on-surface-variant);
+  font-size: 18px;
+}
+.itemTag {
+  /* the "em breve" tag goes to the right edge of the row */
+  margin-left: auto;
+}
+.sep {
+  height: 1px;
+  background: var(--nx-outline-variant);
+  margin: 6px 0;
+  opacity: 0.6;
+}

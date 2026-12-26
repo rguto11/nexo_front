@@ -1,0 +1,35 @@
+/* Base styles, ported from the approved poc-v2 shell (nexo-web/poc-v2/css/shell.css). */
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+body {
+  background: var(--nx-surface-low);
+  color: var(--nx-on-background);
+  font: 400 14px/1.5 var(--nx-font);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}

@@ -1,0 +1,58 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: var(--nx-r-full);
+  border: 1px solid var(--nx-outline-variant);
+  background: var(--nx-surface-lowest);
+  color: var(--nx-on-surface);
+  font-weight: 500;
+  font-size: 14px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn:hover {
+  background: var(--nx-surface-container);
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.primary {
+  background: var(--nx-primary);
+  border-color: var(--nx-primary);
+  color: var(--nx-on-primary);
+}
+.primary:hover {
+  background: var(--nx-primary);
+  filter: brightness(1.08);
+}
+.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--nx-primary);
+}
+.ghost:hover {
+  background: var(--nx-primary-a08);
+}
+.block {
+  width: 100%;
+}
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nx-r-full);
+  background: transparent;
+  color: var(--nx-on-surface-variant);
+  transition: background 0.15s, color 0.15s;
+}
+.iconBtn:hover {
+  background: var(--nx-surface-high);
+  color: var(--nx-on-surface);
+}
