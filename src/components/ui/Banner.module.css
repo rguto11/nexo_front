@@ -12,3 +12,8 @@
   background: var(--nx-secondary-container);
   color: var(--nx-on-secondary-container);
 }
+
+.warn {
+  background: color-mix(in srgb, var(--nx-warning) 16%, var(--nx-surface-lowest));
+  color: var(--nx-warning-text);
+}

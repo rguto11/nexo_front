@@ -1,0 +1,47 @@
+/* Text field. Ported from poc-v2/css/shell.css (".nx-field"). */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nx-on-surface-variant);
+}
+.input {
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--nx-r-lg);
+  border: 1px solid var(--nx-outline);
+  background: var(--nx-surface-lowest);
+  color: var(--nx-on-surface);
+}
+.input::placeholder {
+  color: var(--nx-placeholder);
+}
+.input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.input[aria-invalid="true"] {
+  border-color: var(--nx-error);
+}
+.code {
+  letter-spacing: 0.5em;
+  text-align: center;
+  font-family: var(--nx-mono);
+  font-size: 18px;
+}
+.hint,
+.error {
+  margin: 0;
+  font-size: 12px;
+}
+.hint {
+  color: var(--nx-on-surface-variant);
+}
+.error {
+  color: var(--nx-error);
+}
