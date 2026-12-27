@@ -71,3 +71,33 @@ export function subscribeAuth(listener: () => void): () => void {
     listeners.delete(listener);
   };
 }
+
+const EXPIRED_KEY = "nexo.expired";
+
+/** The server said the token is no longer valid: the login screen explains it once, then forgets. */
+export function markSignedOut(): void {
+  try {
+    sessionStorage.setItem(EXPIRED_KEY, "1");
+  } catch {
+    // Without storage the person just sees the normal login.
+  }
+}
+
+/** True from `markSignedOut` until `clearSignedOut`. */
+export function peekSignedOut(): boolean {
+  try {
+    return sessionStorage.getItem(EXPIRED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** The login screen already said it: forget the mark. */
+export function clearSignedOut(): void {
+  try {
+    sessionStorage.removeItem(EXPIRED_KEY);
+  } catch {
+    // Nothing to clear.
+  }
+  listeners.forEach((listener) => listener());
+}
