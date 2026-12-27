@@ -1,0 +1,27 @@
+.card {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: var(--nx-r-xl);
+  border: 1px solid var(--nx-ai-soft);
+  background: var(--nx-ai-container);
+  color: var(--nx-on-ai-container);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.head > :first-child {
+  font-size: 20px;
+  color: var(--nx-ai);
+}
+.head strong {
+  margin-right: auto;
+}
+.text > * {
+  margin: 0 0 8px;
+}
+.text > :last-child {
+  margin-bottom: 0;
+}

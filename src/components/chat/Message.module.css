@@ -1,0 +1,45 @@
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.user {
+  justify-content: flex-end;
+}
+.userBubble {
+  max-width: 80%;
+  padding: 10px 16px;
+  border-radius: var(--nx-r-xl) var(--nx-r-xl) var(--nx-r-sm) var(--nx-r-xl);
+  background: var(--nx-primary);
+  color: var(--nx-on-primary);
+}
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--nx-ai-container);
+  border: 1px solid var(--nx-ai-soft);
+  color: var(--nx-ai);
+  font-size: 18px;
+}
+.aiBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.bubble {
+  margin: 0;
+  max-width: 100%;
+  padding: 10px 16px;
+  border-radius: var(--nx-r-sm) var(--nx-r-xl) var(--nx-r-xl) var(--nx-r-xl);
+  background: var(--nx-surface-container);
+  border: 1px solid var(--nx-outline-variant);
+  color: var(--nx-on-surface);
+}

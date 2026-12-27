@@ -1,0 +1,30 @@
+.pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 760px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+.foot {
+  position: relative;
+  padding: 8px 16px 20px;
+}
+.footInner {
+  max-width: 760px;
+  margin: 0 auto;
+}
