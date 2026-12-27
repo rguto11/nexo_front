@@ -1,0 +1,18 @@
+.meter {
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--nx-r-full);
+  background: var(--nx-surface-highest);
+}
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--nx-r-full);
+  background: var(--nx-calc);
+}
+.warn .fill {
+  background: var(--nx-warning);
+}
+.full .fill {
+  background: var(--nx-error);
+}

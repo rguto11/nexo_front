@@ -1,0 +1,89 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 880px;
+  flex: 1;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 24px 16px;
+  overflow-y: auto;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+.invite,
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px;
+  border-radius: var(--nx-r-xl);
+  border: 1px solid var(--nx-outline-variant);
+  background: var(--nx-surface-lowest);
+  box-shadow: var(--nx-shadow-sm);
+}
+.inviteTitle {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.inviteActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.tableWrap {
+  overflow-x: auto;
+  border-radius: var(--nx-r-xl);
+  border: 1px solid var(--nx-outline-variant);
+  background: var(--nx-surface-lowest);
+}
+.table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+}
+.table th,
+.table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--nx-outline-variant);
+  text-align: left;
+  font-weight: 400;
+}
+.table thead th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nx-on-surface-variant);
+  background: var(--nx-surface-container);
+}
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+.limit {
+  color: var(--nx-on-surface-variant);
+}
+.actions {
+  text-align: right !important;
+  white-space: nowrap;
+}
