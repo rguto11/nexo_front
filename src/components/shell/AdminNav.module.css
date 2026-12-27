@@ -1,0 +1,14 @@
+.note {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--nx-outline-variant);
+  font-size: 12px;
+  color: var(--nx-on-surface-variant);
+}
+.note > span:first-child {
+  flex: none;
+  font-size: 16px;
+  color: var(--nx-primary);
+}

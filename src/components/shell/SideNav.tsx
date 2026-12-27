@@ -1,62 +1,61 @@
 "use client";
 
-import { Icon } from "@/components/ui/Icon";
+import { Logo } from "@/components/brand/Logo";
 import { IconButton } from "@/components/ui/Button";
-import { Tag } from "@/components/ui/Tag";
-import { MAX_SESSIONS, type FixtureProject, type FixtureSession } from "@/fixtures/shell";
+import { Icon } from "@/components/ui/Icon";
 import styles from "./SideNav.module.css";
+import type { ShellConversation, ShellProject } from "./types";
 
 export type SideNavProps = {
   /** Icons only (the 80 px rail). */
   rail: boolean;
   /** On a narrow window the menu is a drawer and the collapse button is hidden. */
   compact: boolean;
-  projects: FixtureProject[];
-  sessions: FixtureSession[];
-  currentSessionId: string | null;
+  projects: ShellProject[];
+  conversations: ShellConversation[];
+  currentConversationId: string | null;
   closedProjects: ReadonlySet<string>;
   query: string;
-  /** The session whose "more" menu is open, to mark its button. */
-  menuSessionId: string | null;
   onToggleRail: () => void;
-  onNewSession: () => void;
-  onSelectSession: (id: string) => void;
+  onNewConversation: () => void;
+  onSelectConversation: (id: string) => void;
   onToggleProject: (id: string) => void;
   onQueryChange: (query: string) => void;
-  onOpenSessionMenu: (sessionId: string, anchor: HTMLElement) => void;
 };
 
-function LogoMark() {
+function ConversationRow({ conversation, active, onSelect }: { conversation: ShellConversation; active: boolean; onSelect: () => void }) {
   return (
-    <svg className={styles.logoMark} viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="9" fill="#0058be" />
-      <path d="M9.5 23V9.5L22.5 22.5V9" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-/** A footer link that is not built yet: shown, dimmed, and marked "em breve". */
-function SoonLink({ icon, label }: { icon: "description" | "delete" | "help"; label: string }) {
-  return (
-    <button type="button" className={styles.navLink} aria-disabled="true" title={`${label} (em breve)`}>
-      <Icon name={icon} />
-      <span className={styles.label}>{label}</span>
-      <Tag className={`${styles.label} ${styles.soonTag}`}>em breve</Tag>
-    </button>
+    <li className={`${styles.row} ${styles.conversation} ${active ? styles.active : ""}`}>
+      <button
+        type="button"
+        className={`${styles.main} ${styles.conversationMain}`}
+        aria-current={active ? "true" : undefined}
+        title={conversation.title}
+        onClick={onSelect}
+      >
+        <Icon name="chat_bubble" />
+        <span className={`${styles.title} ${styles.label}`}>{conversation.title}</span>
+      </button>
+    </li>
   );
 }
 
 export function SideNav(props: SideNavProps) {
-  const { rail, compact, projects, sessions, currentSessionId, closedProjects, query, menuSessionId } = props;
+  const { rail, compact, projects, conversations, currentConversationId, closedProjects, query } = props;
   const search = query.trim().toLowerCase();
-  const visible = sessions.filter((session) => !search || session.title.toLowerCase().includes(search));
+  const visible = conversations.filter((conversation) => !search || conversation.title.toLowerCase().includes(search));
+  const loose = visible.filter((conversation) => conversation.projectId === null);
 
   return (
     <div className={rail ? `${styles.root} ${styles.rail}` : styles.root}>
       <div className={styles.head}>
-        <span className={styles.logo} aria-label="NEXO">
-          <LogoMark />
-          <span className={`${styles.wordmark} ${styles.label}`}>NEXO</span>
+        <span className={styles.logo}>
+          <span className={styles.label}>
+            <Logo layout="horizontal" tone="auto" height={30} />
+          </span>
+          <span className={styles.railMark}>
+            <Logo layout="mark" tone="auto" height={32} />
+          </span>
         </span>
         {compact ? null : (
           <IconButton
@@ -69,7 +68,7 @@ export function SideNav(props: SideNavProps) {
         )}
       </div>
 
-      <button type="button" className={styles.newButton} aria-label="Nova conversa" onClick={props.onNewSession}>
+      <button type="button" className={styles.newButton} aria-label="Nova conversa" onClick={props.onNewConversation}>
         <Icon name="add" />
         <span className={styles.label}>Nova conversa</span>
       </button>
@@ -78,23 +77,30 @@ export function SideNav(props: SideNavProps) {
         <Icon name="search" />
         <input
           type="search"
-          placeholder="Buscar sessões"
-          aria-label="Buscar sessões"
+          placeholder="Buscar conversas"
+          aria-label="Buscar conversas"
           value={query}
           onChange={(event) => props.onQueryChange(event.target.value)}
         />
       </div>
 
-      <div className={styles.sectionRow}>
-        <span className={styles.sectionTitle}>Projetos</span>
-        <IconButton className={styles.smallBtn} aria-label="Novo projeto (em breve)" aria-disabled="true" title="Novo projeto (em breve)">
-          <Icon name="add" />
-        </IconButton>
-      </div>
-
       <ul className={styles.list}>
+        {loose.length > 0 ? (
+          <li className={styles.loose}>
+            <ul className={styles.conversations}>
+              {loose.map((conversation) => (
+                <ConversationRow
+                  key={conversation.id}
+                  conversation={conversation}
+                  active={conversation.id === currentConversationId}
+                  onSelect={() => props.onSelectConversation(conversation.id)}
+                />
+              ))}
+            </ul>
+          </li>
+        ) : null}
         {projects.map((project) => {
-          const mine = visible.filter((session) => session.projectId === project.id);
+          const mine = visible.filter((conversation) => conversation.projectId === project.id);
           if (search && mine.length === 0) return null;
           const closed = !search && closedProjects.has(project.id);
           return (
@@ -109,60 +115,26 @@ export function SideNav(props: SideNavProps) {
                 >
                   <Icon name={closed ? "chevron_right" : "expand_more"} />
                   <span className={`${styles.title} ${styles.label}`}>{project.name}</span>
-                  {project.example ? (
-                    <Tag className={`${styles.label} ${styles.exampleTag}`}>Exemplo</Tag>
-                  ) : (
-                    <span className={`${styles.count} ${styles.label}`}>{mine.length}</span>
-                  )}
+                  <span className={`${styles.count} ${styles.label}`}>{mine.length}</span>
                 </button>
               </div>
               {closed ? null : (
-                <ul className={styles.sessions}>
-                  {mine.map((session) => {
-                    const active = session.id === currentSessionId;
-                    return (
-                      <li key={session.id} className={`${styles.row} ${styles.session} ${active ? styles.active : ""}`}>
-                        <button
-                          type="button"
-                          className={`${styles.main} ${styles.sessionMain}`}
-                          aria-current={active ? "true" : undefined}
-                          title={session.title}
-                          onClick={() => props.onSelectSession(session.id)}
-                        >
-                          <Icon name="chat_bubble" />
-                          <span className={`${styles.title} ${styles.label}`}>{session.title}</span>
-                          {session.example ? <Tag className={`${styles.label} ${styles.exampleTag}`}>Exemplo</Tag> : null}
-                        </button>
-                        <button
-                          type="button"
-                          className={`${styles.more} ${styles.label}`}
-                          aria-haspopup="menu"
-                          aria-expanded={menuSessionId === session.id}
-                          aria-label={`Mais ações para ${session.title}`}
-                          onClick={(event) => props.onOpenSessionMenu(session.id, event.currentTarget)}
-                        >
-                          <Icon name="more_horiz" />
-                        </button>
-                      </li>
-                    );
-                  })}
+                <ul className={styles.conversations}>
+                  {mine.map((conversation) => (
+                    <ConversationRow
+                      key={conversation.id}
+                      conversation={conversation}
+                      active={conversation.id === currentConversationId}
+                      onSelect={() => props.onSelectConversation(conversation.id)}
+                    />
+                  ))}
                 </ul>
               )}
             </li>
           );
         })}
-        {visible.length === 0 && sessions.length > 0 ? <li className={`${styles.empty} ${styles.label}`}>Nenhuma sessão encontrada</li> : null}
-        {sessions.length === 0 ? <li className={`${styles.empty} ${styles.label}`}>Nenhuma sessão ainda</li> : null}
+        {search && visible.length === 0 ? <li className={`${styles.empty} ${styles.label}`}>Nada encontrado</li> : null}
       </ul>
-
-      <div className={styles.foot}>
-        <div className={`${styles.quota} ${styles.label}`}>
-          {sessions.length} de {MAX_SESSIONS} sessões
-        </div>
-        <SoonLink icon="description" label="Instruções" />
-        <SoonLink icon="delete" label="Lixeira" />
-        <SoonLink icon="help" label="Ajuda" />
-      </div>
     </div>
   );
 }

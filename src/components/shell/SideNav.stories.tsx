@@ -1,28 +1,26 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 
-import { PROJECTS, SESSIONS } from "@/fixtures/shell";
+import { CONVERSATIONS, PROJECTS } from "@/fixtures/shell";
 import { SideNav } from "./SideNav";
 
 // The menu is normally inside <aside> (see AppShell); this frame only gives it the same size and look.
 const meta = {
-  title: "Shell/SideNav",
+  title: "Shell/Menu lateral",
   component: SideNav,
   args: {
     rail: false,
     compact: false,
     projects: PROJECTS,
-    sessions: SESSIONS,
-    currentSessionId: "vendas_sinteticas",
+    conversations: CONVERSATIONS,
+    currentConversationId: "vendas_sinteticas",
     closedProjects: new Set<string>(),
     query: "",
-    menuSessionId: null,
     onToggleRail: fn(),
-    onNewSession: fn(),
-    onSelectSession: fn(),
+    onNewConversation: fn(),
+    onSelectConversation: fn(),
     onToggleProject: fn(),
     onQueryChange: fn(),
-    onOpenSessionMenu: fn(),
   },
   decorators: [
     (Story, context) => (
@@ -43,15 +41,32 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** poc-v2 `projetos`: projects with their sessions. */
-export const ProjetosESessoes: Story = {};
+/** Projetos com as suas conversas. */
+export const ProjetosEConversas: Story = {};
 
-/** One project closed. */
+/** Um projeto fechado. */
 export const ProjetoFechado: Story = {
   args: { closedProjects: new Set(["p-vendas"]) },
 };
 
-/** poc-v2 `nav=collapsed`: the 80 px rail, icons only. */
+/** Conversas soltas (fora de projeto) aparecem no topo, sem recuo. */
+export const ConversaSolta: Story = {
+  args: {
+    conversations: [{ id: "solta", title: "Dúvida sobre estoque", projectId: null }, ...CONVERSATIONS],
+  },
+};
+
+/** O que o app real mostra hoje: nada salvo ainda. */
+export const Vazio: Story = {
+  args: { projects: [], conversations: [], currentConversationId: null },
+};
+
+/** A busca sem resultado. */
+export const BuscaSemResultado: Story = {
+  args: { query: "xyz" },
+};
+
+/** Os 80 px, só ícones. */
 export const Recolhido: Story = {
   args: { rail: true },
 };

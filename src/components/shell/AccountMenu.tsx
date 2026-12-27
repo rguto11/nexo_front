@@ -2,7 +2,6 @@
 
 import { Icon } from "@/components/ui/Icon";
 import { MenuItem, MenuLink, MenuSeparator, Popover } from "@/components/ui/Popover";
-import { Tag } from "@/components/ui/Tag";
 import type { Role } from "@/lib/api/types";
 import styles from "./AccountMenu.module.css";
 
@@ -28,10 +27,8 @@ export function AccountMenu({ anchor, role, area, name, detail, onClose, onLogou
           <strong>{name}</strong>
           <span>{detail}</span>
         </div>
-        <Tag tone="warn">simulado</Tag>
       </div>
       <MenuSeparator />
-      <MenuItem icon="description" label="Instruções do NEXO" soon />
       {role === "admin" ? (
         area === "app" ? (
           <MenuLink icon="shield" label="Administração" href="/admin" />
@@ -39,9 +36,6 @@ export function AccountMenu({ anchor, role, area, name, detail, onClose, onLogou
           <MenuLink icon="chat_bubble" label="Abrir o NEXO" href="/app" />
         )
       ) : null}
-      <MenuItem icon="person" label="Minha conta" soon />
-      <MenuItem icon="shield" label="Segurança e verificação em duas etapas" soon />
-      <MenuSeparator />
       <MenuItem icon="logout" label="Sair" onClick={onLogout} />
     </Popover>
   );
