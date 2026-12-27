@@ -1,0 +1,49 @@
+/* The hexes below are the brand colors of colors.ts (aqua #6fd3cf, lavender #c9b8f0, blue #0058be),
+   written as rgb() because the gradients need transparency. */
+.root {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--bg-base);
+  background-image: var(--bg-wash);
+}
+.content {
+  position: relative;
+  z-index: 1;
+  min-height: inherit;
+  display: flex;
+  flex-direction: column;
+}
+.texture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  opacity: var(--texture-opacity);
+}
+
+/* Light: white sky on top, aqua rising from the bottom left, lavender on the right. */
+.light,
+.auto {
+  --bg-base: #f6f9fc;
+  --bg-wash:
+    radial-gradient(75% 60% at 50% -12%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(60% 58% at 10% 104%, rgba(111, 211, 207, 0.62) 0%, rgba(111, 211, 207, 0) 72%),
+    radial-gradient(52% 58% at 96% 80%, rgba(201, 184, 240, 0.68) 0%, rgba(201, 184, 240, 0) 72%),
+    radial-gradient(48% 44% at 52% 108%, rgba(150, 224, 220, 0.5) 0%, rgba(150, 224, 220, 0) 72%),
+    radial-gradient(38% 36% at 6% 4%, rgba(0, 88, 190, 0.08) 0%, rgba(0, 88, 190, 0) 72%);
+  --texture-opacity: 0.6;
+}
+
+/* Dark: the same colors, but lit from within a deep base, much quieter. */
+.dark,
+:global(html[data-theme="dark"]) .auto {
+  --bg-base: #0f1318;
+  --bg-wash:
+    radial-gradient(70% 50% at 50% -8%, rgba(42, 111, 224, 0.3) 0%, rgba(42, 111, 224, 0) 70%),
+    radial-gradient(58% 56% at 8% 104%, rgba(111, 211, 207, 0.26) 0%, rgba(111, 211, 207, 0) 72%),
+    radial-gradient(52% 58% at 96% 82%, rgba(139, 108, 224, 0.32) 0%, rgba(139, 108, 224, 0) 72%);
+  --texture-opacity: 0.12;
+}
