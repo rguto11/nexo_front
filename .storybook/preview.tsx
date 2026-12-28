@@ -4,6 +4,7 @@ import { definePreview } from "@storybook/nextjs-vite";
 
 import "../src/styles/tokens.css";
 import "../src/app/globals.css";
+import { ThemedDocsContainer } from "./ThemedDocsContainer";
 
 export default definePreview({
   addons: [addonA11y(), addonDocs()],
@@ -34,6 +35,7 @@ export default definePreview({
   ],
 
   parameters: {
+    docs: { container: ThemedDocsContainer },
     layout: "fullscreen",
     controls: {
       matchers: {

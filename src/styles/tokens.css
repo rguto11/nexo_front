@@ -19,7 +19,19 @@
   --nx-error-container: #ffdad6;
   --nx-on-error-container: #93000a;
   --nx-success: #1b7f4b;
+  /* Success used as TEXT on a light tint: 6:1 (the plain success color is 4.2:1 there). */
+  --nx-success-text: #14663b;
   --nx-warning: #b26a00;
+  /* Warning used as TEXT: 5.7:1 on the page background (the plain warning color is 4.0:1). */
+  --nx-warning-text: #8f5500;
+  /* Placeholder text inside a field: 5.0:1 on white. */
+  --nx-placeholder: #6a6f7e;
+  /* The "AI" color (lilac): everything the AI wrote. Teal (--nx-calc) is what the calculation produced. */
+  --nx-ai: #6b4fb8;
+  --nx-ai-soft: #c9b8f0;
+  --nx-ai-container: #f1ecfc;
+  --nx-on-ai-container: #3b2a6b;
+  --nx-calc: #14948f;
   --nx-background: #f7f9fb;
   --nx-surface: #f7f9fb;
   --nx-surface-lowest: #ffffff;
@@ -67,7 +79,15 @@ html[data-theme="dark"] {
   --nx-error-container: #5c1a17;
   --nx-on-error-container: #ffdad6;
   --nx-success: #6dd39a;
+  --nx-success-text: #6dd39a;
   --nx-warning: #ffb86b;
+  --nx-warning-text: #ffb86b;
+  --nx-placeholder: #8d94a3;
+  --nx-ai: #c9b8f0;
+  --nx-ai-soft: #7d68b8;
+  --nx-ai-container: #262038;
+  --nx-on-ai-container: #e6dcfb;
+  --nx-calc: #6fd3cf;
   --nx-background: #0f1318;
   --nx-surface: #12171c;
   --nx-surface-lowest: #1a2027;

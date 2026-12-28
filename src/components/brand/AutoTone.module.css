@@ -1,0 +1,16 @@
+.wrap {
+  display: inline-flex;
+  line-height: 0;
+}
+.dark {
+  display: none;
+}
+:global(html[data-theme="dark"]) .light {
+  display: none;
+}
+:global(html[data-theme="dark"]) .dark {
+  display: inline-flex;
+}
+.light {
+  display: inline-flex;
+}
