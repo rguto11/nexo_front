@@ -1,0 +1,38 @@
+/* Access card. Ported from poc-v2/css/shell.css (".nx-login-*"). */
+.card {
+  width: min(400px, 100%);
+  padding: 32px;
+  border-radius: var(--nx-r-xl);
+  background: var(--nx-surface-lowest);
+  border: 1px solid var(--nx-outline-variant);
+  box-shadow: var(--nx-shadow-lg);
+}
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.tag {
+  margin-left: auto;
+  letter-spacing: 0;
+}
+.title {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.description {
+  color: var(--nx-on-surface-variant);
+  margin-bottom: 20px;
+}
+.actions {
+  display: grid;
+  gap: 8px;
+}
+.links {
+  display: flex;
+  justify-content: flex-end;
+  /* pulls the link up under the previous field, whose bottom margin is 12px */
+  margin: -6px 0 12px;
+}

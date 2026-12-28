@@ -5,12 +5,12 @@ import { useState } from "react";
 import { api } from "@/lib/api/client";
 import type { Role } from "@/lib/api/types";
 import { setStoredAuth } from "@/lib/auth/storage";
+import { AuthScreen } from "./AuthScreen";
 import { LoginForm, type LoginError } from "./LoginForm";
-import styles from "./Login.module.css";
 
 const UNREACHABLE: LoginError = {
   kind: "unreachable",
-  message: "Não foi possível falar com o servidor. Confira se o back está no ar e tente de novo.",
+  message: "Não foi possível falar com o servidor. Tente de novo.",
 };
 
 /** The login page: the form plus the call to `POST /login`. */
@@ -42,8 +42,8 @@ export function LoginScreen({ onLoggedIn }: { onLoggedIn: (role: Role) => void }
   }
 
   return (
-    <main className={styles.screen}>
+    <AuthScreen>
       <LoginForm onSubmit={submit} pending={pending} error={error} />
-    </main>
+    </AuthScreen>
   );
 }

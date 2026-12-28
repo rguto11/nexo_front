@@ -1,12 +1,11 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
-import { Tag } from "@/components/ui/Tag";
-import { Brand } from "./Brand";
-import styles from "./Login.module.css";
+import { TextField } from "@/components/ui/TextField";
+import { AuthActions, AuthCard, type AuthCardProps } from "./AuthCard";
 
 /** Why a login attempt did not work. `message` is already in Portuguese. */
 export type LoginError = {
@@ -15,6 +14,8 @@ export type LoginError = {
 };
 
 export type LoginFormProps = {
+  /** The logo at the top of the card (see `AuthCard`). */
+  brand?: AuthCardProps["brand"];
   onSubmit: (key: string) => void;
   /** The request is in flight: the button is locked so the key is not sent twice. */
   pending?: boolean;
@@ -22,12 +23,10 @@ export type LoginFormProps = {
 };
 
 /**
- * The development login: one field for the access key the server was configured
- * with. It is replaced by e-mail, password and a 6-digit code in F1.
+ * The development login: one field for the access key the server was configured\n * with. It is replaced by e-mail, password and a 6-digit code in F1\n * (see `EmailPasswordForm` and `LoginCodeForm`, which already show that design).
  */
-export function LoginForm({ onSubmit, pending = false, error = null }: LoginFormProps) {
+export function LoginForm({ brand, onSubmit, pending = false, error = null }: LoginFormProps) {
   const [key, setKey] = useState("");
-  const fieldId = useId();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -35,36 +34,28 @@ export function LoginForm({ onSubmit, pending = false, error = null }: LoginForm
   }
 
   return (
-    <div className={styles.card} role="dialog" aria-modal="false" aria-labelledby="login-title">
-      <div className={styles.brandRow}>
-        <Brand />
-        <Tag tone="warn" className={styles.brandTag}>
-          desenvolvimento
-        </Tag>
-      </div>
-      <h1 id="login-title" className={styles.title}>
-        Entrar no NEXO
-      </h1>
-      <p className={styles.sub}>Digite a chave de acesso configurada neste servidor. É um login provisório da fase de migração.</p>
-
+    <AuthCard
+      brand={brand}
+      tag={{ label: "desenvolvimento" }}
+      title="Entrar no NEXO"
+    >
       <form onSubmit={handleSubmit} noValidate>
-        <div className={styles.field}>
-          <label htmlFor={fieldId}>Chave de acesso</label>
-          <input
-            id={fieldId}
-            type="password"
-            autoComplete="off"
-            value={key}
-            onChange={(event) => setKey(event.target.value)}
-            aria-invalid={error?.kind === "invalid_key" || undefined}
-            required
-          />
-        </div>
+        <TextField
+          label="Chave de acesso"
+          type="password"
+          autoComplete="off"
+          value={key}
+          onChange={(event) => setKey(event.target.value)}
+          invalid={error?.kind === "invalid_key"}
+          required
+        />
         {error ? <Banner tone="error">{error.message}</Banner> : null}
-        <Button type="submit" variant="primary" block disabled={pending || key.trim() === ""}>
-          {pending ? "Entrando…" : error?.kind === "unreachable" ? "Tentar de novo" : "Entrar"}
-        </Button>
+        <AuthActions>
+          <Button type="submit" variant="primary" block disabled={pending || key.trim() === ""}>
+            {pending ? "Entrando…" : error?.kind === "unreachable" ? "Tentar de novo" : "Entrar"}
+          </Button>
+        </AuthActions>
       </form>
-    </div>
+    </AuthCard>
   );
 }
