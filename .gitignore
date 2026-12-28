@@ -48,3 +48,6 @@ next-env.d.ts
 .kiro/
 
 *storybook.log
+
+# Agent task reports (local working notes)
+.agents/
