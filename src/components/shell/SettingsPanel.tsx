@@ -2,7 +2,6 @@
 
 import { Icon } from "@/components/ui/Icon";
 import { Popover, PopoverHead } from "@/components/ui/Popover";
-import { Tag } from "@/components/ui/Tag";
 import { useTheme, type Theme } from "@/lib/theme/useTheme";
 import styles from "./SettingsPanel.module.css";
 
@@ -19,10 +18,7 @@ export function SettingsPanel({ anchor, onClose }: { anchor: HTMLElement; onClos
       <PopoverHead title="Configurações" onClose={onClose} />
 
       <div className={styles.row}>
-        <div>
-          <div className={styles.rowTitle}>Aparência</div>
-          <div className={styles.rowHint}>Tema claro ou escuro</div>
-        </div>
+        <div className={styles.rowTitle}>Aparência</div>
         <div className={styles.segment} role="group" aria-label="Tema">
           {THEME_CHOICES.map((choice) => (
             <button
@@ -37,36 +33,6 @@ export function SettingsPanel({ anchor, onClose }: { anchor: HTMLElement; onClos
             </button>
           ))}
         </div>
-      </div>
-
-      <div className={styles.row}>
-        <div>
-          <div className={styles.rowTitle} id="settings-tech-label">
-            Abrir detalhes técnicos por padrão
-          </div>
-          <div className={styles.rowHint}>Para quem quer ver como cada resultado foi calculado</div>
-        </div>
-        <div className={styles.rowEnd}>
-          <Tag>em breve</Tag>
-          <button type="button" role="switch" aria-checked="false" aria-labelledby="settings-tech-label" className={styles.switch} disabled>
-            <span />
-          </button>
-        </div>
-      </div>
-
-      <div className={styles.row}>
-        <div>
-          <div className={styles.rowTitle}>Idioma</div>
-          <div className={styles.rowHint}>Português (Brasil)</div>
-        </div>
-        <Tag>fixo</Tag>
-      </div>
-
-      <div className={styles.note}>
-        <Icon name="lock" />
-        <p>
-          <strong>Privacidade.</strong> Seus arquivos não ficam guardados depois que a sessão termina. Cada arquivo pode ter até 50 MB.
-        </p>
       </div>
     </Popover>
   );

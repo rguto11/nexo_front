@@ -6,8 +6,10 @@ import styles from "./TopBar.module.css";
 
 export type TopBarProps = {
   /** Shown to the left of the title: "Vendas 2025 › ". Hidden on a narrow window. */
-  projectName: string | null;
-  sessionTitle: string;
+  parent: string | null;
+  title: string;
+  /** The small colored dot of the product chip. The administration does not show it. */
+  dot?: boolean;
   /** Narrow window: the left menu is a drawer, opened by a button here. */
   compact: boolean;
   accountLabel: string;
@@ -19,7 +21,7 @@ export type TopBarProps = {
 };
 
 export function TopBar(props: TopBarProps) {
-  const { projectName, sessionTitle } = props;
+  const { parent, title, dot = true } = props;
   return (
     <>
       {props.compact ? (
@@ -29,15 +31,11 @@ export function TopBar(props: TopBarProps) {
       ) : null}
 
       <div className={styles.chipWrap}>
-        <div
-          className={styles.chip}
-          role="group"
-          aria-label={`${projectName ? `Projeto: ${projectName}. ` : ""}Sessão: ${sessionTitle}. Pronta.`}
-        >
-          <span className={styles.dot} aria-hidden="true" />
+        <div className={styles.chip} role="group" aria-label={parent ? `${parent}: ${title}` : title}>
+          {dot ? <span className={styles.dot} aria-hidden="true" /> : null}
           <span className={styles.chipText}>
-            {projectName && !props.compact ? <span className={styles.chipProject}>{projectName} › </span> : null}
-            Sessão: <span className={styles.chipTitle}>{sessionTitle}</span>
+            {parent && !props.compact ? <span className={styles.chipProject}>{parent} › </span> : null}
+            <span className={styles.chipTitle}>{title}</span>
           </span>
         </div>
       </div>

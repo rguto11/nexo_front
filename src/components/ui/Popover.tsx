@@ -5,7 +5,6 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { Icon, type IconName } from "./Icon";
-import { Tag } from "./Tag";
 import styles from "./Popover.module.css";
 
 type PopoverProps = {
@@ -103,24 +102,20 @@ export function Popover({ anchor, onClose, label, role = "menu", align = "right"
 type MenuItemProps = {
   icon: IconName;
   label: string;
-  /** Marks a feature that is not built yet. The item is shown but does nothing. */
-  soon?: boolean;
   onClick?: () => void;
 };
 
-/** One row of a menu. With `soon`, it is dimmed, skipped by the arrow keys and tagged "em breve". */
-export function MenuItem({ icon, label, soon = false, onClick }: MenuItemProps) {
+/** One row of a menu. */
+export function MenuItem({ icon, label, onClick }: MenuItemProps) {
   return (
     <button
       type="button"
       role="menuitem"
       className={styles.item}
-      aria-disabled={soon || undefined}
-      onClick={soon ? undefined : onClick}
+      onClick={onClick}
     >
       <Icon name={icon} />
       <span>{label}</span>
-      {soon ? <Tag className={styles.itemTag}>em breve</Tag> : null}
     </button>
   );
 }

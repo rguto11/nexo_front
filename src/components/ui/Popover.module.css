@@ -60,20 +60,9 @@
 .item:focus-visible {
   background: var(--nx-surface-container);
 }
-.item[aria-disabled="true"] {
-  opacity: 0.65;
-  cursor: default;
-}
-.item[aria-disabled="true"]:hover {
-  background: transparent;
-}
 .item > :first-child {
   color: var(--nx-on-surface-variant);
   font-size: 18px;
-}
-.itemTag {
-  /* the "em breve" tag goes to the right edge of the row */
-  margin-left: auto;
 }
 .sep {
   height: 1px;
