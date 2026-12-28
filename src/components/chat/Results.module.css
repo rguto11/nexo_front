@@ -1,0 +1,161 @@
+.card {
+  width: 100%;
+  border-radius: var(--nx-r-xl);
+  border: 1px solid var(--nx-outline-variant);
+  background: var(--nx-surface-lowest);
+  box-shadow: var(--nx-shadow-sm);
+  overflow: hidden;
+}
+.head {
+  padding: 16px 20px 0;
+}
+.head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.head p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--nx-on-surface-variant);
+}
+.body {
+  padding: 16px 20px;
+}
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 0 20px 16px;
+  font-size: 13px;
+  color: var(--nx-on-surface-variant);
+}
+.note > :first-child {
+  flex: none;
+  margin-top: 1px;
+  font-size: 18px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 4px 12px;
+  border-top: 1px solid var(--nx-outline-variant);
+}
+.number {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: var(--nx-r-lg);
+  border: 1px solid var(--nx-outline-variant);
+  border-top: 3px solid var(--nx-calc);
+  background: var(--nx-surface-container);
+}
+.label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--nx-on-surface-variant);
+}
+.value {
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.detail {
+  font-size: 12px;
+  color: var(--nx-on-surface-variant);
+}
+.pair {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.change {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  padding: 4px 10px 4px 6px;
+  border-radius: var(--nx-r-full);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.up {
+  background: color-mix(in srgb, var(--nx-success) 14%, transparent);
+  color: var(--nx-success-text);
+}
+.down {
+  background: var(--nx-error-container);
+  color: var(--nx-on-error-container);
+}
+.tableWrap {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.table th,
+.table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--nx-outline-variant);
+  text-align: left;
+}
+.table thead th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nx-on-surface-variant);
+  background: var(--nx-surface-container);
+}
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+.chartWrap {
+  overflow-x: auto;
+}
+.chart {
+  min-width: 460px;
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--nx-font);
+}
+.axis {
+  stroke: var(--nx-outline);
+  stroke-width: 1;
+}
+.bar {
+  fill: var(--nx-outline);
+}
+.barOn {
+  fill: var(--nx-calc);
+}
+.barValue {
+  font-size: 12px;
+  fill: var(--nx-on-surface);
+}
+.barLabel {
+  font-size: 12px;
+  fill: var(--nx-on-surface-variant);
+}
+@media (max-width: 520px) {
+  .pair {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .change {
+    align-self: center;
+  }
+}

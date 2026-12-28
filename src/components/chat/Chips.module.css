@@ -1,0 +1,20 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  padding: 8px 16px;
+  border-radius: var(--nx-r-full);
+  border: 1px solid var(--nx-outline);
+  background: var(--nx-surface-lowest);
+  color: var(--nx-on-surface);
+  font-weight: 500;
+}
+.chip:hover {
+  background: var(--nx-primary-a08);
+  border-color: var(--nx-primary);
+}
