@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useRef, type ChangeEvent, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { ACCEPTED_EXTENSIONS, COLUMN_TYPE_LABEL, type ChatApi, type ChatError, type SheetOption } from "@/lib/api/chat";
@@ -80,17 +80,39 @@ export type ChatScreenProps = {
   api: ChatApi;
   /** Where the conversation starts. For stories; the app starts empty. */
   initialState?: ChatState;
+  /**
+   * The screen is going away (the page is closing, the person left the account or started a new conversation)
+   * while the server still holds this conversation: discard it. Without it, nothing is discarded (stories).
+   */
+  onLeave?: (sessionId: string) => void;
 };
 
 /**
  * The conversation of the first slice: drop a spreadsheet anywhere, pick the sheet when there are several,
  * see what NEXO understood. The message field stays off: questions arrive with the next slice.
  */
-export function ChatScreen({ api, initialState }: ChatScreenProps) {
+export function ChatScreen({ api, initialState, onLeave }: ChatScreenProps) {
   const { state, sendFile, confirmReplace, cancelReplace, chooseSheet, retry, reset } = useChatSession(api, initialState);
   const picker = useRef<HTMLInputElement>(null);
   const reading = state.status === "uploading";
   const dragging = useWindowDrop(sendFile, !reading);
+
+  // What the leaving code needs to know is the state of the last render, not the one the effect was created with.
+  const latest = useRef({ sessionId: state.sessionId, onLeave });
+  useEffect(() => {
+    latest.current = { sessionId: state.sessionId, onLeave };
+  });
+  useEffect(() => {
+    const leave = () => {
+      const { sessionId, onLeave: discard } = latest.current;
+      if (sessionId) discard?.(sessionId);
+    };
+    window.addEventListener("pagehide", leave);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      leave(); // unmounted: logout, "Nova conversa" or a change of page
+    };
+  }, []);
 
   function chosen(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];

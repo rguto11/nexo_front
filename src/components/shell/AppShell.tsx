@@ -30,6 +30,8 @@ export type AppShellProps = {
   adminContent?: (page: AdminPage) => ReactNode;
   /** The administration page that opens first. */
   initialAdminPage?: AdminPage;
+  /** "Nova conversa" was clicked: whoever owns the chat starts it over. */
+  onNewConversation?: () => void;
 };
 
 type OpenMenu = { kind: "account" | "settings"; anchor: HTMLElement };
@@ -52,6 +54,7 @@ export function AppShell({
   children,
   adminContent,
   initialAdminPage = "overview",
+  onNewConversation,
 }: AppShellProps) {
   const compact = useMediaQuery(NARROW_WINDOW) || narrow;
   const [navCollapsed, setNavCollapsed] = useState(false);
@@ -107,6 +110,7 @@ export function AppShell({
             onNewConversation={() => {
               setCurrentId(null);
               setNavOpen(false);
+              onNewConversation?.();
             }}
             onSelectConversation={(id) => {
               setCurrentId(id);

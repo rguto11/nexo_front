@@ -1,5 +1,5 @@
-import { Placeholder } from "@/components/shell/Placeholder";
+import { AppChat } from "@/components/chat/AppChat";
 
 export default function AppHomePage() {
-  return <Placeholder area="app" />;
+  return <AppChat />;
 }

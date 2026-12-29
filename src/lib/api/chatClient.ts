@@ -147,13 +147,14 @@ export function createChatApi(client: Client<paths> = api): ChatApi {
  * the answer is not awaited and a failure is not shown. If it never arrives, the conversation stays in the
  * server's memory until the server restarts: the back end has no expiry for idle sessions yet.
  */
-export function discardSessionOnLeave(sessionId: string): void {
-  const auth = getStoredAuth();
+export function discardSessionOnLeave(sessionId: string, token?: string): void {
+  // On logout the stored login is already gone when the screen unmounts, so the caller can hand the token it had.
+  const bearer = token ?? getStoredAuth()?.token;
   try {
     void fetch(`${API_URL}/api/sessions/${encodeURIComponent(sessionId)}`, {
       method: "DELETE",
       keepalive: true,
-      headers: auth ? { Authorization: `Bearer ${auth.token}` } : {},
+      headers: bearer ? { Authorization: `Bearer ${bearer}` } : {},
     }).catch(() => {});
   } catch {
     // Nothing to do here: the person is leaving, and no error may be shown.
