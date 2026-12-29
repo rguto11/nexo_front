@@ -94,7 +94,11 @@
   background: transparent;
   color: var(--nx-on-surface-variant);
 }
-.chipRemove:hover {
+.chipRemove:hover:not(:disabled) {
   background: var(--nx-surface-highest);
   color: var(--nx-on-surface);
+}
+.chipRemove:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
