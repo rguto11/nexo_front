@@ -10,13 +10,14 @@ const KINDS = {
   size: { title: "O arquivo é grande demais", detail: "O limite é de 50 MB.", action: "Escolher outro arquivo" },
   empty: { title: "Não encontrei dados no arquivo", detail: "A planilha está vazia ou sem linhas de dados.", action: "Escolher outro arquivo" },
   protected: { title: "O arquivo tem senha", detail: "Tire a senha e envie de novo.", action: "Escolher outro arquivo" },
+  unreadable: { title: "Não consegui ler o arquivo", detail: "Ele pode estar corrompido ou ter senha.", action: "Escolher outro arquivo" },
   analysis: { title: "Não consegui calcular isso", detail: "Tente perguntar de outro jeito.", action: "Perguntar de novo" },
   "ai-unavailable": { title: "A IA não respondeu agora", detail: "Os números continuam disponíveis. Tente de novo em instantes.", action: "Tentar de novo" },
 } as const;
 
 export type InlineErrorKind = keyof typeof KINDS;
 
-/** An error shown inside the conversation: the four file problems, a failed calculation, the AI being out. */
+/** An error shown inside the conversation: the file problems, a failed calculation, the AI being out. */
 export function InlineError({ kind, onAction, children }: { kind: InlineErrorKind; onAction?: () => void; children?: ReactNode }) {
   const text = KINDS[kind];
   return (
