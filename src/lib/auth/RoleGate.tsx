@@ -5,7 +5,7 @@ import { useEffect, type ReactNode } from "react";
 
 import { api } from "@/lib/api/client";
 import { homeFor, type Role } from "@/lib/api/types";
-import { clearStoredAuth, markSignedOut, setStoredAuth } from "./storage";
+import { expireLogin, setStoredAuth } from "./storage";
 import { useAuth } from "./useAuth";
 
 /**
@@ -46,8 +46,7 @@ export function RoleGate({ allow, children }: { allow: readonly Role[]; children
       .then(({ data, response }) => {
         if (cancelled) return;
         if (response.status === 401) {
-          markSignedOut(); // the login screen says "Por segurança, você saiu"
-          clearStoredAuth(); // expired or invalid token: back to /login
+          expireLogin(); // expired or invalid token: back to /login, which explains it
         } else if (data && data.role !== storedRole) {
           setStoredAuth({ token, role: data.role });
         }

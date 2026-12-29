@@ -83,6 +83,15 @@ export function markSignedOut(): void {
   }
 }
 
+/**
+ * The server refused the token (401): remember why, then drop the login. The gate then sends the person
+ * to /login, which says "Por segurança, você saiu". The one place that does it, for every screen.
+ */
+export function expireLogin(): void {
+  markSignedOut();
+  clearStoredAuth();
+}
+
 /** True from `markSignedOut` until `clearSignedOut`. */
 export function peekSignedOut(): boolean {
   try {
