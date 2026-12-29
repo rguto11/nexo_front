@@ -12,15 +12,21 @@ export type SummaryColumn = {
 /**
  * What NEXO understood from the file, in one sentence. The detail (how each column was
  * read) stays behind "Ver como li o arquivo", so a person who does not care does not see it.
+ * With `summary` (the back end's sentence) it is shown as it came; without, the sentence is built from the counts.
  */
-export function DataSummary({ fileName, rows, columns }: { fileName: string; rows: number; columns: SummaryColumn[] }) {
+export function DataSummary({ fileName, rows, columns, summary }: { fileName: string; rows: number; columns: SummaryColumn[]; summary?: string }) {
   return (
     <div className={styles.card}>
       <p className={styles.line}>
         <Icon name="description" />
-        <span>
-          Li <strong>{fileName}</strong>: {rows.toLocaleString("pt-BR")} linhas e {columns.length} colunas.
-        </span>
+        {summary ? (
+          // The sentence written by the back end, shown as it came.
+          <span>{summary}</span>
+        ) : (
+          <span>
+            Li <strong>{fileName}</strong>: {rows.toLocaleString("pt-BR")} linhas e {columns.length} colunas.
+          </span>
+        )}
       </p>
       <details className={styles.details}>
         <summary>Ver como li o arquivo</summary>
