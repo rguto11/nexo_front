@@ -7,7 +7,7 @@ import {
   type SourceProfile,
   type UploadOutcome,
 } from "./chat";
-import { createEngine, EMPTY_SCENARIO, type FakeScenario } from "./understandingFake";
+import { createEngine, EMPTY_SCENARIO, type Engine, type FakeScenario } from "./understandingFake";
 
 /**
  * A stand-in for the chat API, for stories and tests only: the answers are fixed, the delay is
@@ -65,15 +65,18 @@ export type FakeChatOptions = {
    * screen that asks for the understanding shows no decision. `FAKE_SCENARIO` has a bit of everything.
    */
   scenario?: FakeScenario;
+  /** Runs once, before the first call, with the engine of this fake: for a story that starts after some decisions were taken. */
+  setup?: (engine: Engine) => void;
   /** Makes a call fail with this code (the file check before sending still runs first). */
   failures?: Partial<Record<FakeCall, ChatErrorCode>>;
 };
 
 export function createFakeChatApi(options: FakeChatOptions = {}): ChatApi {
-  const { delayMs = 400, sheets, profile = FAKE_PROFILE, failures = {}, scenario = EMPTY_SCENARIO } = options;
+  const { delayMs = 400, sheets, profile = FAKE_PROFILE, failures = {}, scenario = EMPTY_SCENARIO, setup } = options;
   let created = 0;
   // One engine per fake API: it remembers the decisions, like the server does for a conversation.
   const engine = createEngine(scenario);
+  setup?.(engine);
   const unexpected = { ok: false, error: { code: "unexpected" } } as const;
 
   async function answer<T>(call: FakeCall, data: () => T): Promise<ChatResult<T>> {
