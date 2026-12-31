@@ -72,6 +72,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sessions/{session_id}/clarifications/{clarification_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Answer Clarification */
+        put: operations["answer_clarification"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sessions/{session_id}/file": {
         parameters: {
             query?: never;
@@ -106,6 +123,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sessions/{session_id}/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Use Recommendations */
+        post: operations["use_recommendations"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sessions/{session_id}/sheet": {
         parameters: {
             query?: never;
@@ -117,6 +151,59 @@ export interface paths {
         put?: never;
         /** Choose Sheet */
         post: operations["choose_sheet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/treatments/{treatment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Apply Treatment */
+        put: operations["apply_treatment"];
+        post?: never;
+        /** Undo Treatment */
+        delete: operations["undo_treatment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/treatments/{treatment_id}/postpone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Postpone Treatment */
+        post: operations["postpone_treatment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/understanding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Understanding */
+        get: operations["get_understanding"];
+        put?: never;
+        /** Understand File */
+        post: operations["understand_file"];
         delete?: never;
         options?: never;
         head?: never;
@@ -178,12 +265,59 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "unauthorized" | "forbidden" | "invalid_key" | "login_disabled" | "too_large" | "bad_format" | "empty" | "unreadable" | "session_not_found" | "unknown_sheet" | "no_pending_file" | "no_dataset" | "internal_error";
+            code: "unauthorized" | "forbidden" | "invalid_key" | "login_disabled" | "too_large" | "bad_format" | "empty" | "unreadable" | "session_not_found" | "unknown_sheet" | "no_pending_file" | "no_dataset" | "internal_error" | "not_understood" | "unknown_item" | "unknown_option";
             /**
              * Message
              * @description Message for the user, in Brazilian Portuguese.
              */
             message: string;
+        };
+        /**
+         * Clarification
+         * @description A question for the person. `id` is `role:<column>` or `date:<column>`.
+         */
+        Clarification: {
+            /** Answer Option Id */
+            answer_option_id: string | null;
+            /** Body */
+            body: string;
+            /** Columns */
+            columns: string[];
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "column_role" | "date_format";
+            /** Options */
+            options: components["schemas"]["ClarificationOption"][];
+            /**
+             * Reason
+             * @description Why it is recommended. Null when there is no recommendation.
+             */
+            reason: string | null;
+            /**
+             * Recommended Option Id
+             * @description Null when nothing recommends an option.
+             */
+            recommended_option_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "answered";
+            /** Title */
+            title: string;
+        };
+        /** ClarificationOption */
+        ClarificationOption: {
+            /** Description */
+            description: string;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
         };
         /**
          * ColumnInfo
@@ -251,6 +385,14 @@ export interface components {
              */
             role: "user" | "admin";
         };
+        /**
+         * OptionChoice
+         * @description The option the person picked for a question or a treatment.
+         */
+        OptionChoice: {
+            /** Option Id */
+            option_id: string;
+        };
         /** ProfileResponse */
         ProfileResponse: {
             /** Column Count */
@@ -273,6 +415,12 @@ export interface components {
              * @description One sentence about the data, in Brazilian Portuguese.
              */
             summary: string;
+        };
+        /** RecommendationsResponse */
+        RecommendationsResponse: {
+            understanding: components["schemas"]["UnderstandingResponse"];
+            /** Used */
+            used: components["schemas"]["UsedRecommendation"][];
         };
         /** SessionCreated */
         SessionCreated: {
@@ -305,6 +453,121 @@ export interface components {
             row_count: number;
         };
         /**
+         * Suggestion
+         * @description A first question to ask, built from the roles of the columns.
+         */
+        Suggestion: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Question
+             * @description A ready sentence the chat can send as a message.
+             */
+            question: string;
+        };
+        /**
+         * Treatment
+         * @description A fix the system proposes. `id` is `<issue>:<column>`; `duplicates` has no column.
+         */
+        Treatment: {
+            /** Affected Rows */
+            affected_rows: number;
+            /** Applied Option Id */
+            applied_option_id: string | null;
+            /** Columns */
+            columns: string[];
+            /** Id */
+            id: string;
+            /** Impact Summary */
+            impact_summary: string;
+            /**
+             * Issue
+             * @enum {string}
+             */
+            issue: "nulls" | "outliers" | "duplicates" | "invalid_dates";
+            /** Options */
+            options: components["schemas"]["TreatmentOption"][];
+            /**
+             * Recommended Option Id
+             * @description Always an option that changes no data.
+             */
+            recommended_option_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "postponed" | "applied";
+            /** Title */
+            title: string;
+        };
+        /** TreatmentOption */
+        TreatmentOption: {
+            /** Description */
+            description: string;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Operation
+             * @description The operation it runs, from a closed list. `none` changes nothing.
+             */
+            operation: string;
+        };
+        /** UnderstandingColumn */
+        UnderstandingColumn: {
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "high" | "medium" | "low";
+            /** Display Name */
+            display_name: string;
+            /** Name */
+            name: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "metric" | "dimension" | "datetime" | "identifier" | "unknown";
+            /**
+             * Role Label
+             * @description The role in Brazilian Portuguese: Valor, Categoria, Data, Código.
+             */
+            role_label: string;
+            /**
+             * Why
+             * @description One sentence, in Brazilian Portuguese, on why the column has this role.
+             */
+            why: string;
+        };
+        /** UnderstandingResponse */
+        UnderstandingResponse: {
+            /**
+             * Ai Status
+             * @enum {string}
+             */
+            ai_status: "not_needed" | "used" | "unavailable";
+            /** Clarifications */
+            clarifications: components["schemas"]["Clarification"][];
+            /** Columns */
+            columns: components["schemas"]["UnderstandingColumn"][];
+            /** Dataset Id */
+            dataset_id: string;
+            /**
+             * Llm Calls
+             * @description 0 or 1. Only the first understanding of a file can call the model.
+             */
+            llm_calls: number;
+            /** Suggestions */
+            suggestions: components["schemas"]["Suggestion"][];
+            /** Treatments */
+            treatments: components["schemas"]["Treatment"][];
+            working: components["schemas"]["WorkingCopyInfo"];
+        };
+        /**
          * UploadResponse
          * @description `ready` carries the profile; `needs_sheet` carries the sheets to choose from.
          */
@@ -318,6 +581,21 @@ export interface components {
              */
             status: "ready" | "needs_sheet";
         };
+        /** UsedRecommendation */
+        UsedRecommendation: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "column_role" | "date_format" | "treatment";
+            /**
+             * Label
+             * @description The option that was used, in Brazilian Portuguese.
+             */
+            label: string;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -330,6 +608,18 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** WorkingCopyInfo */
+        WorkingCopyInfo: {
+            /**
+             * Hash
+             * @description Same decisions, same hash. With no decision it is the dataset id.
+             */
+            hash: string;
+            /** Row Count */
+            row_count: number;
+            /** Treatments Applied */
+            treatments_applied: number;
         };
     };
     responses: never;
@@ -510,6 +800,78 @@ export interface operations {
             };
         };
     };
+    answer_clarification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                clarification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptionChoice"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnderstandingResponse"];
+                };
+            };
+            /** @description Missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The role is not allowed here. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The session does not exist, it has no file yet (`no_dataset`), or the question or treatment does not exist (`unknown_item`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The file was not understood yet (`not_understood`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The option is not one of the options offered (`unknown_option`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     upload_file: {
         parameters: {
             query?: never;
@@ -651,6 +1013,73 @@ export interface operations {
             };
         };
     };
+    use_recommendations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecommendationsResponse"];
+                };
+            };
+            /** @description Missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The role is not allowed here. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The session does not exist, it has no file yet (`no_dataset`), or the question or treatment does not exist (`unknown_item`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The file was not understood yet (`not_understood`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     choose_sheet: {
         parameters: {
             query?: never;
@@ -736,6 +1165,339 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    apply_treatment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                treatment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptionChoice"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnderstandingResponse"];
+                };
+            };
+            /** @description Missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The role is not allowed here. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The session does not exist, it has no file yet (`no_dataset`), or the question or treatment does not exist (`unknown_item`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The file was not understood yet (`not_understood`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The option is not one of the options offered (`unknown_option`). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    undo_treatment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                treatment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnderstandingResponse"];
+                };
+            };
+            /** @description Missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The role is not allowed here. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The session does not exist, it has no file yet (`no_dataset`), or the question or treatment does not exist (`unknown_item`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The file was not understood yet (`not_understood`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    postpone_treatment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                treatment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnderstandingResponse"];
+                };
+            };
+            /** @description Missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The role is not allowed here. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The session does not exist, it has no file yet (`no_dataset`), or the question or treatment does not exist (`unknown_item`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The file was not understood yet (`not_understood`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_understanding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnderstandingResponse"];
+                };
+            };
+            /** @description Missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The role is not allowed here. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The session does not exist, it has no file yet (`no_dataset`), or the question or treatment does not exist (`unknown_item`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The file was not understood yet (`not_understood`). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    understand_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnderstandingResponse"];
+                };
+            };
+            /** @description Missing, invalid or expired token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The role is not allowed here. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The session does not exist, it has no file yet (`no_dataset`), or the question or treatment does not exist (`unknown_item`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

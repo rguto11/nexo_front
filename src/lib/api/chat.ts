@@ -75,6 +75,105 @@ export type SourceProfile = {
 /** The file was read, or it has several sheets and the person must pick one. */
 export type UploadOutcome = { status: "ready"; profile: SourceProfile } | { status: "needs_sheet"; sheets: SheetOption[] };
 
+// --- Understanding the file (slice 2) -----------------------------------------------------------
+//
+// The screen shows the last `Understanding` the API answered and nothing else: every count, text and
+// state of a decision comes from it. Nothing here can hold a cell value; the API sends names, texts it
+// wrote, counts and percentages.
+
+/** What a column is, as the back end reads it. A role the front end does not know arrives as `unknown`. */
+export type ColumnRole = "metric" | "dimension" | "datetime" | "identifier" | "unknown";
+
+export type UnderstoodColumn = {
+  name: string;
+  displayName: string;
+  role: ColumnRole;
+  /** The role in plain words: Valor, Categoria, Data, Código. */
+  roleLabel: string;
+  confidence: "high" | "medium" | "low";
+  /** One sentence on why the column has this role. */
+  why: string;
+};
+
+export type ClarificationOption = {
+  id: string;
+  label: string;
+  description: string;
+};
+
+/** A question for the person. `id` is `role:<column>` or `date:<column>`. */
+export type Clarification = {
+  id: string;
+  kind: "column_role" | "date_format";
+  columns: string[];
+  title: string;
+  body: string;
+  /** The options exactly as the API sent them, `unsure` included when it exists. The screen adds none. */
+  options: ClarificationOption[];
+  /** Null when nothing recommends an option: then no option is marked. */
+  recommendedOptionId: string | null;
+  /** Why it is recommended. Null when there is no recommendation. */
+  reason: string | null;
+  status: "open" | "answered";
+  answerOptionId: string | null;
+};
+
+export type TreatmentOption = {
+  id: string;
+  label: string;
+  description: string;
+  /** What it does, from a closed list on the server. `none` changes nothing. */
+  operation: string;
+};
+
+/** A fix the system proposes. `id` is `<issue>:<column>`; `duplicates` has no column. */
+export type Treatment = {
+  id: string;
+  issue: "nulls" | "outliers" | "duplicates" | "invalid_dates";
+  columns: string[];
+  title: string;
+  impactSummary: string;
+  affectedRows: number;
+  options: TreatmentOption[];
+  /** Always an option that changes no data. */
+  recommendedOptionId: string;
+  status: "pending" | "postponed" | "applied";
+  appliedOptionId: string | null;
+};
+
+/** A first question to ask, built by the server from the roles of the columns. */
+export type Suggestion = {
+  id: string;
+  label: string;
+  /** A ready sentence the chat can send as a message. */
+  question: string;
+};
+
+export type Understanding = {
+  datasetId: string;
+  /** The screen does not use it (R110). Kept so the type is the whole answer. */
+  aiStatus: "not_needed" | "used" | "unavailable";
+  llmCalls: number;
+  columns: UnderstoodColumn[];
+  clarifications: Clarification[];
+  treatments: Treatment[];
+  suggestions: Suggestion[];
+  working: {
+    /** Rows of the working copy, after the treatments applied. */
+    rowCount: number;
+    /** Same decisions, same hash. With none it is the dataset id. */
+    hash: string;
+    treatmentsApplied: number;
+  };
+};
+
+/** One decision "Usar as recomendações e continuar" took, with the text of the option used. */
+export type UsedItem = {
+  id: string;
+  kind: "column_role" | "date_format" | "treatment";
+  label: string;
+};
+
 export type ChatApi = {
   /** Starts a conversation on the server. Called when the first file is sent. */
   createSession(): Promise<ChatResult<{ sessionId: string }>>;
@@ -85,6 +184,18 @@ export type ChatApi = {
   /** Answers "Qual aba eu leio?". */
   chooseSheet(sessionId: string, sheetName: string): Promise<ChatResult<SourceProfile>>;
   getProfile(sessionId: string): Promise<ChatResult<SourceProfile>>;
+  /** Reads the file's columns and asks what the server cannot decide. Only the first call of a file may use the AI. */
+  understand(sessionId: string): Promise<ChatResult<Understanding>>;
+  /** Answers a question (answering again changes the answer). */
+  answerClarification(sessionId: string, clarificationId: string, optionId: string): Promise<ChatResult<Understanding>>;
+  /** "Usar as recomendações e continuar": one call, and the list of what was used. */
+  applyRecommendations(sessionId: string): Promise<ChatResult<{ understanding: Understanding; used: UsedItem[] }>>;
+  /** Applies an option to a treatment (applying another option replaces the one before). */
+  applyTreatment(sessionId: string, treatmentId: string, optionId: string): Promise<ChatResult<Understanding>>;
+  /** "Decidir depois": no data changes. */
+  postponeTreatment(sessionId: string, treatmentId: string): Promise<ChatResult<Understanding>>;
+  /** "Desfazer" and "Decidir agora": the treatment is pending again. */
+  undoTreatment(sessionId: string, treatmentId: string): Promise<ChatResult<Understanding>>;
 };
 
 /**
