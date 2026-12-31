@@ -9,6 +9,7 @@ import styles from "./ChatScreen.module.css";
 import { Composer } from "./Composer";
 import { DataSummary } from "./DataSummary";
 import { DecisionCard } from "./DecisionCard";
+import { DecisionList } from "./DecisionList";
 import { DropZone } from "./DropZone";
 import { EmptyChat } from "./EmptyChat";
 import { InlineError, type InlineErrorKind } from "./InlineError";
@@ -85,14 +86,32 @@ export type ChatScreenProps = {
    * while the server still holds this conversation: discard it. Without it, nothing is discarded (stories).
    */
   onLeave?: (sessionId: string) => void;
+  /** For stories only (R108): show the first questions as chips once everything is decided. The app shows them from slice 3. */
+  showSuggestions?: boolean;
 };
 
 /**
  * The conversation of the first slice: drop a spreadsheet anywhere, pick the sheet when there are several,
  * see what NEXO understood. The message field stays off: questions arrive with the next slice.
  */
-export function ChatScreen({ api, initialState, onLeave }: ChatScreenProps) {
-  const { state, sendFile, confirmReplace, cancelReplace, chooseSheet, retry, reset } = useChatSession(api, initialState);
+export function ChatScreen({ api, initialState, onLeave, showSuggestions = false }: ChatScreenProps) {
+  const {
+    state,
+    sendFile,
+    confirmReplace,
+    cancelReplace,
+    chooseSheet,
+    retry,
+    reset,
+    retryUnderstanding,
+    answerClarification,
+    applyTreatment,
+    postponeTreatment,
+    undoTreatment,
+    applyRecommendations,
+    retryDecision,
+    reopen,
+  } = useChatSession(api, initialState);
   const picker = useRef<HTMLInputElement>(null);
   const reading = state.status === "uploading";
   const dragging = useWindowDrop(sendFile, !reading);
@@ -121,16 +140,51 @@ export function ChatScreen({ api, initialState, onLeave }: ChatScreenProps) {
   }
   const openPicker = () => picker.current?.click();
 
-  function failure(error: ChatError, canRetry: boolean) {
+  function failure(error: ChatError, canRetry: boolean, onRetry: () => void = retry) {
     const kind = ERROR_KIND[error.code];
     if (!kind) return null; // `unauthorized`: the gate is already taking the person to the login
     const again = (error.code === "unreachable" || error.code === "unexpected") && canRetry;
     return (
       <Message from="ai">
-        <InlineError kind={kind} onAction={again ? retry : openPicker}>
+        <InlineError kind={kind} onAction={again ? onRetry : openPicker}>
           {error.code === "unexpected" ? error.message : undefined}
         </InlineError>
       </Message>
+    );
+  }
+
+  /**
+   * What NEXO understood of the source, and the decisions it asks for (slice 2). `frozen`: a file is being read or
+   * replaced, so nothing can be decided until that ends.
+   */
+  function understandingThread(frozen: boolean): ReactNode {
+    const view = state.understanding;
+    if (!state.source || !view) return null;
+    if (view.status === "loading") {
+      return (
+        <Message from="ai">
+          <div role="status">
+            <Bubble>Entendendo as colunas…</Bubble>
+          </div>
+        </Message>
+      );
+    }
+    if (view.status === "failed") return failure(view.error, true, retryUnderstanding);
+    return (
+      <DecisionList
+        understanding={view.data}
+        reopened={view.reopened}
+        used={view.used}
+        busy={frozen || view.busy}
+        failure={view.error ? { forId: view.retry && "id" in view.retry ? view.retry.id : null, node: failure(view.error, true, retryDecision) } : null}
+        showSuggestions={showSuggestions}
+        onAnswer={answerClarification}
+        onApplyTreatment={applyTreatment}
+        onPostpone={postponeTreatment}
+        onUndo={undoTreatment}
+        onUseRecommendations={applyRecommendations}
+        onReopen={reopen}
+      />
     );
   }
 
@@ -140,12 +194,18 @@ export function ChatScreen({ api, initialState, onLeave }: ChatScreenProps) {
       thread = <EmptyChat onFile={sendFile} />;
       break;
     case "ready":
-      thread = <SourceMessages source={state.source} />;
+      thread = (
+        <>
+          <SourceMessages source={state.source} />
+          {understandingThread(false)}
+        </>
+      );
       break;
     case "replacing":
       thread = (
         <>
           <SourceMessages source={state.source} />
+          {understandingThread(true)}
           <Message from="ai">
             <ReplaceSourceCard fileName={state.incoming.name} onReplace={confirmReplace} onCancel={cancelReplace} />
           </Message>
@@ -156,6 +216,7 @@ export function ChatScreen({ api, initialState, onLeave }: ChatScreenProps) {
       thread = (
         <>
           {state.source ? <SourceMessages source={state.source} /> : null}
+          {understandingThread(true)}
           <Message from="user">{state.fileName}</Message>
           <Message from="ai">
             <div role="status">
@@ -169,6 +230,7 @@ export function ChatScreen({ api, initialState, onLeave }: ChatScreenProps) {
       thread = (
         <>
           {state.source ? <SourceMessages source={state.source} /> : null}
+          {understandingThread(true)}
           <Message from="user">{state.fileName}</Message>
           <SheetQuestion fileName={state.fileName} sheets={state.sheets} onChoose={chooseSheet} />
         </>
@@ -178,6 +240,7 @@ export function ChatScreen({ api, initialState, onLeave }: ChatScreenProps) {
       thread = (
         <>
           {state.source ? <SourceMessages source={state.source} /> : null}
+          {understandingThread(false)}
           {state.fileName ? <Message from="user">{state.fileName}</Message> : null}
           {failure(state.error, state.retry !== null)}
         </>
