@@ -20,13 +20,23 @@ export type DecisionCardProps = {
   /** One line under the title, only when the options need context. */
   description?: ReactNode;
   options: DecisionOption[];
-  /** The option marked at the start. */
-  defaultSelected?: string;
+  /**
+   * The option marked at the start. Left out: the recommended one, or the first. `null`: none marked, and the
+   * confirm button stays off until the person picks one (a question nothing recommends).
+   */
+  defaultSelected?: string | null;
   /** `open`: waiting for a choice. `applied`: done, with a way to undo. `postponed`: left for later. */
   status?: "open" | "applied" | "postponed";
   confirmLabel?: string;
   /** When set, a "decide later" button appears (treatments can wait; choosing a sheet cannot). */
   postponeLabel?: string;
+  /** The button of an applied decision. "Desfazer" by default; a question uses "Mudar". */
+  undoLabel?: string;
+  undoIcon?: IconName;
+  /** A line under the applied choice, such as how many rows are left. */
+  appliedDetail?: ReactNode;
+  /** A call is on its way: the options and the buttons are off until it answers. */
+  busy?: boolean;
   onConfirm?: (optionId: string) => void;
   onPostpone?: () => void;
   onUndo?: () => void;
@@ -46,6 +56,10 @@ export function DecisionCard({
   status = "open",
   confirmLabel = "Continuar",
   postponeLabel,
+  undoLabel = "Desfazer",
+  undoIcon = "undo",
+  appliedDetail,
+  busy = false,
   onConfirm,
   onPostpone,
   onUndo,
@@ -53,24 +67,27 @@ export function DecisionCard({
 }: DecisionCardProps) {
   const name = useId();
   const titleId = `${name}-title`;
-  const [selected, setSelected] = useState(defaultSelected ?? options.find((option) => option.recommended)?.id ?? options[0]?.id);
+  const [selected, setSelected] = useState<string | undefined>(
+    defaultSelected === null ? undefined : (defaultSelected ?? options.find((option) => option.recommended)?.id ?? options[0]?.id),
+  );
   const chosen = options.find((option) => option.id === selected);
 
   if (status !== "open") {
     return (
-      <div className={`${styles.card} ${styles.done}`}>
+      <div className={`${styles.card} ${styles.done}`} aria-busy={busy || undefined}>
         <Icon name={status === "applied" ? "check" : "info"} />
         <div className={styles.doneText}>
           <strong>{title}</strong>
           <span>{status === "applied" ? chosen?.label : "Você deixou para depois."}</span>
+          {status === "applied" && appliedDetail ? <span>{appliedDetail}</span> : null}
         </div>
         {status === "applied" ? (
-          <Button variant="ghost" onClick={onUndo}>
-            <Icon name="undo" />
-            Desfazer
+          <Button variant="ghost" onClick={onUndo} disabled={busy}>
+            <Icon name={undoIcon} />
+            {undoLabel}
           </Button>
         ) : (
-          <Button variant="ghost" onClick={onReopen}>
+          <Button variant="ghost" onClick={onReopen} disabled={busy}>
             Decidir agora
           </Button>
         )}
@@ -79,7 +96,7 @@ export function DecisionCard({
   }
 
   return (
-    <div className={styles.card} role="radiogroup" aria-labelledby={titleId}>
+    <div className={busy ? `${styles.card} ${styles.busy}` : styles.card} role="radiogroup" aria-labelledby={titleId} aria-busy={busy || undefined}>
       <div className={styles.legend}>
         <Icon name={icon} />
         <span>
@@ -90,7 +107,14 @@ export function DecisionCard({
       <div className={styles.options}>
         {options.map((option) => (
           <label key={option.id} className={option.id === selected ? `${styles.option} ${styles.on}` : styles.option}>
-            <input type="radio" name={name} className="nx-sr-only" checked={option.id === selected} onChange={() => setSelected(option.id)} />
+            <input
+              type="radio"
+              name={name}
+              className="nx-sr-only"
+              checked={option.id === selected}
+              disabled={busy}
+              onChange={() => setSelected(option.id)}
+            />
             <span className={styles.radio} aria-hidden="true" />
             <span className={styles.optionText}>
               <strong>{option.label}</strong>
@@ -101,10 +125,14 @@ export function DecisionCard({
         ))}
       </div>
       <div className={styles.actions}>
-        <Button variant="primary" onClick={() => selected && onConfirm?.(selected)}>
+        <Button variant="primary" disabled={!selected || busy} onClick={() => selected && onConfirm?.(selected)}>
           {confirmLabel}
         </Button>
-        {postponeLabel ? <Button onClick={onPostpone}>{postponeLabel}</Button> : null}
+        {postponeLabel ? (
+          <Button disabled={busy} onClick={onPostpone}>
+            {postponeLabel}
+          </Button>
+        ) : null}
       </div>
     </div>
   );
